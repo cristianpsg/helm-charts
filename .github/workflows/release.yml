@@ -53,3 +53,24 @@ jobs:
           echo "$GH_TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           helm package "$CHART" -d dist
           helm push dist/*.tgz "oci://ghcr.io/$OWNER/charts"
+
+      - name: Summary
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          for pkg in dist/*.tgz; do
+            NAME=$(helm show chart "$pkg" | yq '.name')
+            VERSION=$(helm show chart "$pkg" | yq '.version')
+            cat >> "$GITHUB_STEP_SUMMARY" <<MD
+          ### Chart published
+
+          | Field | Value |
+          | --- | --- |
+          | Chart | \`$NAME\` |
+          | Version | \`$VERSION\` |
+          | Registry | \`oci://ghcr.io/$OWNER/charts/$NAME\` |
+          | Source commit | \`$GITHUB_SHA\` |
+
+          Publishing does not deploy. To use it, set \`chartVersion\` in the GitOps repo.
+          MD
+          done
