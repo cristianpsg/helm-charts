@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5
+        with:
+          version: v4.3.3
+      - name: Lint and render every chart
+        run: |
+          for chart in charts/*; do
+            helm lint --strict "$chart" -f "$chart/ci/test-values.yaml"
+            helm template test "$chart" -f "$chart/ci/test-values.yaml"
+          done

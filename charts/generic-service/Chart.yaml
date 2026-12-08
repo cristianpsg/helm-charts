@@ -1,0 +1,5 @@
+apiVersion: v2
+name: generic-service
+description: Reusable chart for stateless HTTP services
+type: application
+version: 0.0.0 # managed by release-please

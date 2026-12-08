@@ -1,0 +1,66 @@
+# Defaults only. Each service sets what differs in its own values file.
+nameOverride: "" # defaults to the release name
+replicaCount: 1
+
+image:
+  repository: "" # required
+  tag: ""        # required
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+command: []
+args: []
+env: []     # list of Kubernetes EnvVar
+envFrom: [] # configMapRef / secretRef
+
+containerPort: 8000
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Set a probe to null to disable it
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+
+ingress:
+  enabled: false
+  className: traefik
+  host: ""
+  annotations: {}
+  tlsSecretName: ""
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    memory: 256Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+automountServiceAccountToken: false
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+volumes: []
+volumeMounts: []
